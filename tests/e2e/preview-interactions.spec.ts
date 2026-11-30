@@ -122,15 +122,33 @@ test("calendar navigation opens sample events without enabling real RSVPs", asyn
   await expect(page.getByRole("button", { name: "Add to calendar" })).toBeDisabled();
 });
 
-test("account previews do not accept credentials", async ({ page }) => {
-  await page.goto("/join");
-  await expect(page.getByLabel("Email address", { exact: true }).first()).toBeDisabled();
-  await expect(page.getByLabel("Password", { exact: true })).toBeDisabled();
-  await expect(page.getByRole("button", { name: "Create an account" })).toBeDisabled();
-  await page.getByRole("link", { name: "Preview log in" }).click();
+test("account pages use real authentication", async ({ page }) => {
+  await page.goto("/login");
   await expect(page).toHaveURL(/\/login$/);
-  await expect(page.getByRole("button", { name: "Log in", exact: true })).toBeDisabled();
-  await expect(page.getByRole("button", { name: "Reset password" })).toBeDisabled();
+  
+  // Check that form fields exist and are enabled (not disabled preview)
+  const emailInput = page.getByRole("textbox", { name: "Email", exact: true });
+  const passwordInput = page.getByRole("textbox", { name: "Password" });
+  const signInButton = page.getByRole("button", { name: "Sign In" });
+  
+  await expect(emailInput).toBeEnabled();
+  await expect(passwordInput).toBeEnabled();
+  await expect(signInButton).toBeEnabled();
+  
+  // Check signup link works
+  await page.getByRole("link", { name: "Sign up" }).click();
+  await expect(page).toHaveURL(/\/signup$/);
+  
+  // Check form fields on signup page exist and are enabled
+  const displayNameInput = page.getByRole("textbox", { name: "Display Name" });
+  const signUpEmailInput = page.getByRole("textbox", { name: "Email", exact: true });
+  const signUpPasswordInput = page.getByRole("textbox", { name: "Password" });
+  const createButton = page.getByRole("button", { name: /Sign Up/i });
+  
+  await expect(displayNameInput).toBeEnabled();
+  await expect(signUpEmailInput).toBeEnabled();
+  await expect(signUpPasswordInput).toBeEnabled();
+  await expect(createButton).toBeEnabled();
 });
 
 test("book tilt is disabled when reduced motion is requested", async ({ page }) => {

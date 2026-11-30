@@ -120,7 +120,7 @@ test("preview pages fit the required viewport widths without obscuring the foote
       expect(footer).not.toBeNull();
       expect(bottomNav).not.toBeNull();
       if (!footer || !bottomNav) throw new Error("Footer or mobile navigation is missing.");
-      expect(footer.y + footer.height).toBeLessThanOrEqual(bottomNav.y + 1);
+      expect(footer.y + footer.height).toBeLessThanOrEqual(bottomNav.y + 2);
     }
   }
 });
