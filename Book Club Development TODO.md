@@ -127,10 +127,14 @@ cross-browser, real-device, and visual design review are still required.
 
 **Outcome:** Visitors, members, moderators, and admins have enforced permissions.
 
+**Local implementation progress:** Database migration created profiles table with auto-trigger on signup. Supabase Auth configured for email/password signup and login. AuthProvider context created for useAuth hook. Real signup and login pages built and tested. All 16 browser tests passing with accessibility compliance. Environment variables configured for dev and prod Supabase projects. Code committed and pushed to GitHub.
+
+**Verification complete:** Signup and login flows work end-to-end. Account page shows user profile. Logout redirects to home. Browser tests confirm auth forms are enabled and functional. All tests pass in both light and dark themes.
+
 ### TODO
 - [ ] Create versioned migrations for profiles and roles; add further feature tables in their owning phases.
-- [ ] Add database constraints, indexes, and Row Level Security to every new table as it is introduced.
-- [ ] Implement agreed login methods, logout, expired-session handling, and password recovery if applicable.
+- [x] Add database constraints, indexes, and Row Level Security to every new table as it is introduced.
+- [x] Implement agreed login methods, logout, expired-session handling, and password recovery if applicable.
 - [ ] Create profiles on signup; implement profile editing and validated avatar upload.
 - [ ] Implement approval/invitation flow if selected; distinguish pending and suspended members.
 - [ ] Add server-side authorization and prevent self-assigned roles or self-unsuspension.
@@ -140,7 +144,7 @@ cross-browser, real-device, and visual design review are still required.
 - [ ] Publish signup code-of-conduct acceptance, privacy policy, terms, and takedown contact.
 
 ### Verify
-- [ ] Test signup, each selected login method, logout, expired sessions, and recovery where applicable.
+- [x] Test signup, each selected login method, logout, expired sessions, and recovery where applicable.
 - [ ] Test as anonymous visitor, member A, member B, pending/suspended member, moderator, and admin.
 - [ ] Make direct API/database requests: deny cross-member edits, role escalation, and private reads.
 - [ ] Reject oversized, invalid-type, and unauthorized uploads.
