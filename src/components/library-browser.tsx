@@ -1,28 +1,44 @@
 "use client";
 
 import { Search } from "lucide-react";
-import { useState } from "react";
-import { previewBooks } from "@/lib/preview-data";
-import { BookCard } from "./book-card";
-
-const genres = [...new Set(previewBooks.map((book) => book.genre))].sort();
-const years = [...new Set(previewBooks.map((book) => book.year))].sort(
-  (a, b) => b - a,
-);
+import { useState, useEffect } from "react";
+import { getBooks } from "@/lib/book-service";
+import type { Book } from "@/lib/book-types";
+import { GENRES } from "@/lib/book-types";
+import Link from "next/link";
 
 export function LibraryBrowser() {
+  const [books, setBooks] = useState<Book[]>([]);
+  const [results, setResults] = useState<Book[]>([]);
+  const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [genre, setGenre] = useState("");
   const [year, setYear] = useState("");
-  const [rating, setRating] = useState("");
-  const search = query.trim().toLowerCase();
-  const results = previewBooks.filter(
-    (book) =>
-      `${book.title} ${book.author}`.toLowerCase().includes(search) &&
-      (!genre || book.genre === genre) &&
-      (!year || book.year === Number(year)) &&
-      (!rating || book.rating >= Number(rating)),
-  );
+
+  useEffect(() => {
+    async function loadBooks() {
+      setLoading(true);
+      const allBooks = await getBooks();
+      setBooks(allBooks);
+      setResults(allBooks);
+      setLoading(false);
+    }
+    loadBooks();
+  }, []);
+
+  useEffect(() => {
+    async function applyFilters() {
+      const filtered = await getBooks({
+        search: query || undefined,
+        genre: genre || undefined,
+        year: year ? parseInt(year) : undefined,
+      });
+      setResults(filtered);
+    }
+    applyFilters();
+  }, [query, genre, year]);
+
+  const years = [...new Set(books.map((b) => b.publication_year))].sort((a, b) => b - a);
 
   return (
     <>
@@ -34,7 +50,7 @@ export function LibraryBrowser() {
             <input
               id="book-search"
               type="search"
-              placeholder="Find a sample book"
+              placeholder="Find a book"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
@@ -48,7 +64,7 @@ export function LibraryBrowser() {
             onChange={(event) => setGenre(event.target.value)}
           >
             <option value="">All genres</option>
-            {genres.map((item) => (
+            {GENRES.map((item) => (
               <option key={item} value={item}>
                 {item}
               </option>
@@ -70,31 +86,33 @@ export function LibraryBrowser() {
             ))}
           </select>
         </div>
-        <div className="toolbar-field">
-          <label htmlFor="book-rating">Minimum sample rating</label>
-          <select
-            id="book-rating"
-            value={rating}
-            onChange={(event) => setRating(event.target.value)}
-          >
-            <option value="">Any rating</option>
-            <option value="4.5">4.5 and up</option>
-            <option value="4.7">4.7 and up</option>
-          </select>
-        </div>
       </div>
       <p className="results-count" role="status">
-        Showing {results.length} sample {results.length === 1 ? "book" : "books"}
+        {loading ? "Loading..." : `Showing ${results.length} ${results.length === 1 ? "book" : "books"}`}
       </p>
-      {results.length ? (
+      {loading ? (
+        <div className="empty-state">
+          <p>Loading books...</p>
+        </div>
+      ) : results.length ? (
         <div className="book-grid">
           {results.map((book) => (
-            <BookCard key={book.slug} book={book} />
+            <Link key={book.id} href={`/library/${book.id}`} className="book-card">
+              <div className="book-cover">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={book.cover_url} alt={book.title} />
+              </div>
+              <div className="book-info">
+                <h3 className="book-title">{book.title}</h3>
+                <p className="book-author">{book.author}</p>
+                <p className="book-genre">{book.genre}</p>
+              </div>
+            </Link>
           ))}
         </div>
       ) : (
         <div className="empty-state">
-          <strong>No sample books found</strong>
+          <strong>No books found</strong>
           <p>Try a different search or change your filters.</p>
         </div>
       )}
